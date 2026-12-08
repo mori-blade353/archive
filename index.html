@@ -388,7 +388,6 @@
         button.querySelector(".zone-count").textContent = `${count}件`;
         button.setAttribute("aria-pressed", String(selectedCategory === category));
       }
-      setView(currentView);
     }
 
     for (const button of document.querySelectorAll(".map-zone")) button.addEventListener("click", () => {
