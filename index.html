@@ -8,7 +8,7 @@
   <style>
     :root {
       color-scheme: light;
-      --paper: #f5f3ee;
+      --paper: #ffffff;
       --ink: #252720;
       --muted: #77796f;
       --line: #d9d8d0;
@@ -22,18 +22,6 @@
       font-family: "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
       -webkit-font-smoothing: antialiased;
     }
-    .side-botanical {
-      position: fixed;
-      z-index: 0;
-      top: 0;
-      width: clamp(170px, 23vw, 330px);
-      height: 100vh;
-      color: #557744;
-      opacity: .38;
-      pointer-events: none;
-    }
-    .side-botanical-left { left: 0; }
-    .side-botanical-right { right: 0; transform: scaleX(-1); }
     .page { position: relative; z-index: 1; width: min(1440px, 100% - 64px); margin: 0 auto; }
     header {
       min-height: 184px;
@@ -51,7 +39,45 @@
     h1 { margin: 0; font-size: clamp(30px, 4vw, 48px); font-weight: 500; letter-spacing: .08em; }
     .count { color: var(--muted); font-size: 12px; white-space: nowrap; }
     main { padding: 38px 0 76px; }
-    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 42px 24px; }
+    .map-instruction { margin: 0 0 12px; text-align: center; color: var(--muted); font: 14px "Yu Gothic", sans-serif; }
+    .store-map { position: relative; width: min(900px, 100%); aspect-ratio: 1.65; margin: 0 auto 42px; padding: 22px; border: 4px solid #aaa99e; border-radius: 8px; background: #f3f1e9; box-shadow: 0 8px 24px #25272012; }
+    .map-wall { position: absolute; inset: 14px; border: 1px solid #c9c6b8; pointer-events: none; }
+    .map-zone { position: absolute; z-index: 2; display: grid; place-items: center; padding: 8px; border: 2px solid #aaa99e; border-radius: 5px; background: #fffdf8; color: var(--ink); font: 17px "Yu Gothic", sans-serif; cursor: pointer; box-shadow: inset 0 0 0 5px #f0eee6; }
+    .map-zone:hover, .map-zone:focus-visible { background: #e8ecdf; outline: 3px solid var(--accent); outline-offset: 2px; }
+    .map-zone.is-filtered-out { opacity: .35; }
+    .zone-count { position: absolute; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: 10px; background: #eeece4; color: var(--muted); font: 11px "Yu Gothic", sans-serif; }
+    .map-zone::before { content: ""; position: absolute; z-index: -1; inset: 9px; border: 1px dashed #c8c5b8; border-radius: 2px; }
+    .zone-healthy { left: 3%; top: 7%; width: 20%; height: 24%; }
+    .zone-snacks { left: 27%; top: 7%; width: 28%; height: 24%; }
+    .zone-bread { right: 3%; top: 7%; width: 18%; height: 42%; }
+    .zone-deli { left: 3%; bottom: 7%; width: 20%; height: 47%; }
+    .zone-hotpot { left: 27%; bottom: 7%; width: 28%; height: 24%; }
+    .zone-pet { right: 3%; bottom: 7%; width: 18%; height: 38%; }
+    .map-aisle-block { position: absolute; left: 27%; right: 27%; top: 39%; bottom: 39%; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+    .map-shelf { height: 8px; border: 1px solid #c9c6b8; border-radius: 3px; background: repeating-linear-gradient(90deg, #dedbd0 0 28px, #f9f8f3 28px 33px); }
+    .map-entry { position: absolute; left: 43%; bottom: -4px; width: 14%; padding: 5px; background: #f3f1e9; text-align: center; color: var(--muted); font: 12px "Yu Gothic", sans-serif; }
+    #show-all { display: block; margin: 14px auto 0; padding: 7px 18px; border: 1px solid var(--line); background: white; color: var(--ink); cursor: pointer; }
+    [hidden] { display: none !important; }
+    .controls { margin: 28px 0 24px; padding: 20px; border: 1px solid var(--line); background: #fbfbf8; }
+    .search-label { display: block; margin-bottom: 8px; font: 14px "Yu Gothic", sans-serif; }
+    #keyword-search { width: 100%; max-width: 720px; padding: 12px 14px; border: 1px solid #aaa99e; border-radius: 4px; background: white; color: var(--ink); font: 16px "Yu Gothic", sans-serif; }
+    .search-help { margin: 7px 0 18px; color: var(--muted); font: 12px "Yu Gothic", sans-serif; }
+    .filter-label { margin: 16px 0 8px; font: 13px "Yu Gothic", sans-serif; }
+    .filter-row, .view-switch, .tag-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .filter-button, .tag-button, .view-button { padding: 8px 13px; border: 1px solid var(--line); border-radius: 20px; background: white; color: var(--ink); font: 14px "Yu Gothic", sans-serif; cursor: pointer; }
+    .filter-button[aria-pressed="true"], .tag-button[aria-pressed="true"], .view-button[aria-pressed="true"] { border-color: var(--accent); background: #e8ecdf; box-shadow: inset 0 0 0 1px var(--accent); }
+    .tag-button { border-style: dashed; }
+    .tag-empty { margin: 0; color: var(--muted); font: 13px "Yu Gothic", sans-serif; }
+    .result-count { margin: 18px 0 0; text-align: right; color: var(--muted); font: 14px "Yu Gothic", sans-serif; }
+    .empty-state { margin: 32px 0; padding: 28px; border: 1px solid var(--line); text-align: center; }
+    .empty-state h2 { margin: 0 0 20px; font-size: 20px; font-weight: 500; }
+    .empty-state .tag-list { justify-content: center; }
+    mark { padding: 0 .06em; background: #ffe38a; color: inherit; }
+    .photo-group { margin: 36px 0 56px; }
+    .photo-group h3 { margin: 0 0 22px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-weight: 500; }
+    #back-to-map { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border: 2px solid var(--accent); border-radius: 5px; background: #f7f8f3; color: var(--ink); font: 16px "Yu Gothic", sans-serif; cursor: pointer; }
+    #back-to-map:hover, #back-to-map:focus-visible { background: #e8ecdf; outline: 2px solid var(--accent); }
+    #collection-title { margin: 24px 0; font-weight: 500; }    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 42px 24px; }
     .card { min-width: 0; }
     .photo-button {
       display: block; width: 100%; padding: 0; border: 0; background: transparent;
@@ -70,6 +96,19 @@
     @media (min-width: 1500px) { .photo-button img { height: 500px; } }
     @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 18px; } .photo-button img { height: clamp(260px, 54vw, 450px); } }
     @media (max-width: 560px) {
+      .controls { margin: 20px 0; padding: 14px; }
+      .filter-button, .tag-button { padding: 8px 10px; font-size: 13px; }
+      .result-count { text-align: left; }
+      .store-map { aspect-ratio: 1.05; padding: 12px; }
+      .zone-healthy { left: 4%; top: 6%; width: 26%; height: 23%; }
+      .zone-snacks { left: 34%; top: 6%; width: 29%; height: 23%; }
+      .zone-bread { right: 4%; top: 6%; width: 25%; height: 42%; }
+      .zone-deli { left: 4%; bottom: 7%; width: 26%; height: 48%; }
+      .zone-hotpot { left: 34%; bottom: 7%; width: 29%; height: 23%; }
+      .zone-pet { right: 4%; bottom: 7%; width: 25%; height: 40%; }
+      .map-zone { font-size: 13px; }
+      .map-aisle-block { left: 34%; right: 34%; top: 37%; bottom: 37%; }
+      .map-entry { font-size: 10px; }
       .page { width: calc(100% - 36px); }
       header { min-height: 144px; align-items: flex-end; padding: 32px 0 20px; }
       h1 { font-size: 32px; }
@@ -83,50 +122,59 @@
   </style>
 </head>
 <body>
-  <svg class="side-botanical side-botanical-left" viewBox="0 0 320 1000" preserveAspectRatio="none" aria-hidden="true">
-    <g stroke-linecap="round" stroke-linejoin="round">
-      <path d="M34 18C78 92 28 151 70 228S36 354 82 432S45 557 91 637S57 766 100 847S77 931 116 982" fill="none" stroke="#897b59" stroke-width="4"/>
-      <path d="M50 81C96 44 160 45 222 82C169 117 105 117 50 81Z" fill="#5f8a45" fill-opacity=".78" stroke="#466b3b" stroke-width="2"/><path d="M54 82C111 84 164 82 217 82" fill="none" stroke="#cfdda0" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M57 160C36 114 49 73 91 38C111 88 100 132 57 160Z" fill="#8eaa5c" fill-opacity=".78" stroke="#52753e" stroke-width="2"/><path d="M58 156C69 113 80 75 89 43" fill="none" stroke="#d9e4a9" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M66 265C116 229 178 232 240 269C185 306 119 304 66 265Z" fill="#73964c" fill-opacity=".8" stroke="#496f3b" stroke-width="2"/><path d="M70 265C126 267 183 267 235 269" fill="none" stroke="#d4e1a1" stroke-opacity=".75" stroke-width="1.5"/>
-      <path d="M71 345C48 299 60 258 103 222C123 273 112 317 71 345Z" fill="#a2b96c" fill-opacity=".78" stroke="#607c45" stroke-width="2"/><path d="M72 341C83 299 94 260 101 228" fill="none" stroke="#e2e9b7" stroke-opacity=".78" stroke-width="1.5"/>
-      <path d="M75 469C127 432 190 438 251 478C194 513 129 508 75 469Z" fill="#527f43" fill-opacity=".8" stroke="#3e6539" stroke-width="2"/><path d="M80 469C135 472 193 475 245 478" fill="none" stroke="#c9d997" stroke-opacity=".78" stroke-width="1.5"/>
-      <path d="M81 550C58 504 72 461 116 427C135 478 122 521 81 550Z" fill="#91ad60" fill-opacity=".78" stroke="#547640" stroke-width="2"/><path d="M82 545C94 504 106 465 114 433" fill="none" stroke="#dce7ad" stroke-opacity=".78" stroke-width="1.5"/>
-      <path d="M83 676C137 641 200 648 260 687C202 722 137 716 83 676Z" fill="#6f944b" fill-opacity=".8" stroke="#496e3c" stroke-width="2"/><path d="M88 676C145 680 201 684 254 687" fill="none" stroke="#d7e2a3" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M91 758C67 711 80 670 124 636C144 686 132 730 91 758Z" fill="#a0b96a" fill-opacity=".8" stroke="#5a7841" stroke-width="2"/><path d="M92 753C104 711 115 675 122 642" fill="none" stroke="#e2e9b5" stroke-opacity=".78" stroke-width="1.5"/>
-      <path d="M94 875C146 841 209 848 269 887C211 922 148 915 94 875Z" fill="#5c8646" fill-opacity=".78" stroke="#42693a" stroke-width="2"/><path d="M99 875C157 879 211 883 263 887" fill="none" stroke="#d1dfa0" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M101 952C80 908 93 869 135 835C155 883 142 925 101 952Z" fill="#8eaa5c" fill-opacity=".78" stroke="#52753e" stroke-width="2"/><path d="M102 948C114 908 126 871 133 841" fill="none" stroke="#d9e4a9" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M69 228C110 203 143 173 168 137M78 230C119 248 150 271 177 307M80 431C122 404 155 377 179 340M87 433C129 452 160 477 185 512M90 636C133 611 165 581 189 544M96 639C137 657 169 682 194 718M99 846C143 820 176 790 200 753M105 849C147 868 179 893 205 929" fill="none" stroke="#718957" stroke-width="2.5"/>
-      <path d="M165 140C150 116 152 94 169 70C184 94 182 118 165 140ZM177 148C198 127 221 119 249 125C229 146 206 155 177 148ZM174 305C158 280 160 258 177 233C192 258 190 282 174 305ZM181 314C204 295 227 289 255 298C233 317 210 323 181 314ZM176 339C160 315 163 293 180 269C195 294 193 317 176 339ZM184 348C207 330 230 325 258 335C235 353 212 358 184 348ZM180 510C164 485 166 463 183 438C199 463 197 487 180 510ZM187 519C210 500 233 495 261 505C238 523 215 528 187 519ZM184 543C168 519 171 497 188 473C203 498 201 521 184 543ZM192 552C215 534 238 530 266 540C243 558 220 562 192 552ZM189 716C172 691 174 669 192 645C207 670 205 694 189 716ZM196 725C219 707 242 703 270 713C247 731 224 735 196 725ZM195 751C179 727 182 705 199 681C214 706 212 729 195 751ZM203 760C226 742 249 738 277 748C254 766 231 770 203 760ZM198 927C181 902 183 880 201 856C216 881 214 905 198 927Z" fill="#86a45d" fill-opacity=".76" stroke="#557442" stroke-width="1.3"/>
-    </g>
-  </svg>
-  <svg class="side-botanical side-botanical-right" viewBox="0 0 320 1000" preserveAspectRatio="none" aria-hidden="true">
-    <g stroke-linecap="round" stroke-linejoin="round">
-      <path d="M34 18C78 92 28 151 70 228S36 354 82 432S45 557 91 637S57 766 100 847S77 931 116 982" fill="none" stroke="#897b59" stroke-width="4"/>
-      <path d="M50 81C96 44 160 45 222 82C169 117 105 117 50 81Z" fill="#5f8a45" fill-opacity=".78" stroke="#466b3b" stroke-width="2"/><path d="M54 82C111 84 164 82 217 82" fill="none" stroke="#cfdda0" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M57 160C36 114 49 73 91 38C111 88 100 132 57 160Z" fill="#8eaa5c" fill-opacity=".78" stroke="#52753e" stroke-width="2"/><path d="M58 156C69 113 80 75 89 43" fill="none" stroke="#d9e4a9" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M66 265C116 229 178 232 240 269C185 306 119 304 66 265Z" fill="#73964c" fill-opacity=".8" stroke="#496f3b" stroke-width="2"/><path d="M70 265C126 267 183 267 235 269" fill="none" stroke="#d4e1a1" stroke-opacity=".75" stroke-width="1.5"/>
-      <path d="M71 345C48 299 60 258 103 222C123 273 112 317 71 345Z" fill="#a2b96c" fill-opacity=".78" stroke="#607c45" stroke-width="2"/><path d="M72 341C83 299 94 260 101 228" fill="none" stroke="#e2e9b7" stroke-opacity=".78" stroke-width="1.5"/>
-      <path d="M75 469C127 432 190 438 251 478C194 513 129 508 75 469Z" fill="#527f43" fill-opacity=".8" stroke="#3e6539" stroke-width="2"/><path d="M80 469C135 472 193 475 245 478" fill="none" stroke="#c9d997" stroke-opacity=".78" stroke-width="1.5"/>
-      <path d="M81 550C58 504 72 461 116 427C135 478 122 521 81 550Z" fill="#91ad60" fill-opacity=".78" stroke="#547640" stroke-width="2"/><path d="M82 545C94 504 106 465 114 433" fill="none" stroke="#dce7ad" stroke-opacity=".78" stroke-width="1.5"/>
-      <path d="M83 676C137 641 200 648 260 687C202 722 137 716 83 676Z" fill="#6f944b" fill-opacity=".8" stroke="#496e3c" stroke-width="2"/><path d="M88 676C145 680 201 684 254 687" fill="none" stroke="#d7e2a3" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M91 758C67 711 80 670 124 636C144 686 132 730 91 758Z" fill="#a0b96a" fill-opacity=".8" stroke="#5a7841" stroke-width="2"/><path d="M92 753C104 711 115 675 122 642" fill="none" stroke="#e2e9b5" stroke-opacity=".78" stroke-width="1.5"/>
-      <path d="M94 875C146 841 209 848 269 887C211 922 148 915 94 875Z" fill="#5c8646" fill-opacity=".78" stroke="#42693a" stroke-width="2"/><path d="M99 875C157 879 211 883 263 887" fill="none" stroke="#d1dfa0" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M101 952C80 908 93 869 135 835C155 883 142 925 101 952Z" fill="#8eaa5c" fill-opacity=".78" stroke="#52753e" stroke-width="2"/><path d="M102 948C114 908 126 871 133 841" fill="none" stroke="#d9e4a9" stroke-opacity=".76" stroke-width="1.5"/>
-      <path d="M69 228C110 203 143 173 168 137M78 230C119 248 150 271 177 307M80 431C122 404 155 377 179 340M87 433C129 452 160 477 185 512M90 636C133 611 165 581 189 544M96 639C137 657 169 682 194 718M99 846C143 820 176 790 200 753M105 849C147 868 179 893 205 929" fill="none" stroke="#718957" stroke-width="2.5"/>
-      <path d="M165 140C150 116 152 94 169 70C184 94 182 118 165 140ZM177 148C198 127 221 119 249 125C229 146 206 155 177 148ZM174 305C158 280 160 258 177 233C192 258 190 282 174 305ZM181 314C204 295 227 289 255 298C233 317 210 323 181 314ZM176 339C160 315 163 293 180 269C195 294 193 317 176 339ZM184 348C207 330 230 325 258 335C235 353 212 358 184 348ZM180 510C164 485 166 463 183 438C199 463 197 487 180 510ZM187 519C210 500 233 495 261 505C238 523 215 528 187 519ZM184 543C168 519 171 497 188 473C203 498 201 521 184 543ZM192 552C215 534 238 530 266 540C243 558 220 562 192 552ZM189 716C172 691 174 669 192 645C207 670 205 694 189 716ZM196 725C219 707 242 703 270 713C247 731 224 735 196 725ZM195 751C179 727 182 705 199 681C214 706 212 729 195 751ZM203 760C226 742 249 738 277 748C254 766 231 770 203 760ZM198 927C181 902 183 880 201 856C216 881 214 905 198 927Z" fill="#86a45d" fill-opacity=".76" stroke="#557442" stroke-width="1.3"/>
-    </g>
-  </svg>
-  <div class="page">
+<div class="page">
     <header>
       <div>
         <p class="eyebrow">PHOTO ARCHIVE</p>
         <h1>アーカイブサイト</h1>
       </div>
-<span class="count" id="count"></span>
     </header>
     <main>
-      <section class="grid" id="gallery" aria-label="写真一覧"></section>
+      <section class="controls" aria-label="資料の検索と絞り込み">
+        <label class="search-label" for="keyword-search">キーワード検索</label>
+        <input id="keyword-search" type="search" placeholder="名前・メモ・場所・タグ・分類から検索" autocomplete="off">
+        <p class="search-help">ひらがな／カタカナ、全角／半角の違いを区別せず検索します。</p>
+        <h2 class="filter-label">分類</h2>
+        <div id="category-filters" class="filter-row" aria-label="分類で絞り込む"></div>
+        <h2 class="filter-label">タグ（すべて含む資料を表示）</h2>
+        <div id="tag-filters" class="tag-list" aria-label="タグで絞り込む"></div>
+        <p class="result-count" id="result-count" aria-live="polite"></p>
+      </section>
+      <section id="empty-state" class="empty-state" hidden>
+        <h2>見つかりませんでした</h2>
+        <p>タグの一覧</p>
+        <div id="empty-tags" class="tag-list"></div>
+      </section>
+      <section id="results-view" hidden>
+        <button type="button" id="back-to-map"><span aria-hidden="true">←</span> 売場図に戻る</button>
+        <h2 id="results-title"></h2>
+        <section id="overview-group" class="photo-group" hidden>
+          <h3>全体図</h3>
+          <div id="overview-photos" class="grid" aria-label="全体図の写真"></div>
+        </section>
+        <section id="used-group" class="photo-group" hidden>
+          <h3>オノマトペが使われているもの</h3>
+          <div id="used-photos" class="grid" aria-label="オノマトペが使われている資料"></div>
+        </section>
+        <section id="none-group" class="photo-group" hidden>
+          <h3>オノマトペが使われていないもの</h3>
+          <div id="no-photos" class="grid" aria-label="オノマトペが使われていない資料"></div>
+        </section>
+      </section>
+      <section id="map-view" aria-label="スーパーの売場図">
+        <p class="map-instruction">見たい売場を選ぶと、その分類で絞り込みます</p>
+        <div id="store-map" class="store-map" aria-label="スーパーの売場図">
+          <div class="map-wall" aria-hidden="true"></div>
+          <div class="map-aisle-block" aria-hidden="true"><span class="map-shelf"></span><span class="map-shelf"></span><span class="map-shelf"></span></div>
+          <button type="button" class="map-zone zone-healthy" data-category="健康食品 コーナー"><span>健康食品</span><small class="zone-count"></small></button>
+          <button type="button" class="map-zone zone-snacks" data-category="お菓子"><span>お菓子</span><small class="zone-count"></small></button>
+          <button type="button" class="map-zone zone-bread" data-category="パン"><span>パン</span><small class="zone-count"></small></button>
+          <button type="button" class="map-zone zone-deli" data-category="おかず"><span>おかず</span><small class="zone-count"></small></button>
+          <button type="button" class="map-zone zone-hotpot" data-category="お鍋"><span>お鍋</span><small class="zone-count"></small></button>
+          <button type="button" class="map-zone zone-pet" data-category="ペットフード"><span>ペットフード</span><small class="zone-count"></small></button>
+          <div class="map-entry" aria-hidden="true">入口</div>
+        </div>
+      </section>
     </main>
     <footer>アーカイブサイト</footer>
   </div>
@@ -138,47 +186,220 @@
 
   <script>
     const photos = [
-      { name: "01", src: "images/01.jpg" },
-      { name: "02", src: "images/02.jpg" },
-      { name: "03", src: "images/03.jpg" },
-      { name: "04", src: "images/04.jpg" },
-      { name: "05", src: "images/05.jpg" }
+      { file: "01.jpg", name: "納豆", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "おかず", tags: "", status: "used", memo: "" },
+      { file: "02.jpg", name: "バタークッキー", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "お菓子", tags: "", status: "none", memo: "" },
+      { file: "04.jpg", name: "シリアル売場の全体", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "健康食品 コーナー", tags: "", status: "overview", memo: "" },
+      { file: "05.jpg", name: "お菓子売場の全体", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "お菓子", tags: "", status: "overview", memo: "" },
+      { file: "06.jpg", name: "カライーネ", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "お菓子", tags: "", status: "unsure", memo: "あるお菓子に注目した写真だが、これが擬音が使われた商品になるのかはわからない" },
+      { file: "07.jpg", name: "じゃがりこ", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "お菓子", tags: "", status: "unsure", memo: "あるお菓子に注目した写真だが、これが擬音が使われた商品になるのかはわからない" },
+      { file: "08.jpg", name: "ちゅーる", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "ペットフード", tags: "", status: "overview", memo: "" },
+      { file: "09.jpg", name: "キラふわグミ", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "お菓子", tags: "", status: "used", memo: "二つの擬音が使われた商品" },
+      { file: "10.jpg", name: "コロロ", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "お菓子", tags: "", status: "unsure", memo: "グミの商品" },
+      { file: "11.jpg", name: "ふりかけるザクザクわかめ", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "おかず", tags: "", status: "used", memo: "ふりかけの商品でザクザクと使われている" },
+      { file: "12.jpg", name: "有名なふりかけ", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "おかず", tags: "", status: "none", memo: "擬音が使われていない有名なふりかけ" },
+      { file: "13.jpg", name: "シャキッとコーン", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "おかず", tags: "", status: "used", memo: "擬音が使われたコーンのパッケージ" },
+      { file: "14.jpg", name: "コーン", when: "2026年12月8日", where: "イズミヤショッピングセンター高野", category: "おかず", tags: "", status: "none", memo: "擬音が使われていない" },
+      { file: "15.jpg", name: "ふんわり食パン", when: "2026年12月8日", where: "アイシティ洛北阪急スクエア店", category: "パン", tags: "", status: "used", memo: "" },
+      { file: "16.jpg", name: "もちふわ食パン", when: "2026年12月8日", where: "アイシティ洛北阪急スクエア店", category: "パン", tags: "", status: "used", memo: "二つの擬音が使われている" },
+      { file: "17.jpg", name: "ロイヤルブレッド", when: "2026年12月8日", where: "アイシティ洛北阪急スクエア店", category: "パン", tags: "", status: "none", memo: "高級感のある商品" },
+      { file: "18.jpg", name: "超熟", when: "2026年12月8日", where: "アイシティ洛北阪急スクエア店", category: "パン", tags: "", status: "none", memo: "" },
+      { file: "19.jpg", name: "スーパーの食パン", when: "2026年12月8日", where: "アイシティ洛北阪急スクエア店", category: "パン", tags: "", status: "none", memo: "" },
+      { file: "23.jpg", name: "", when: "", where: "", category: "お鍋", tags: "", status: "used", memo: "" },
+      { file: "24.jpg", name: "お鍋売場の全体", when: "", where: "", category: "お鍋", tags: "", status: "overview", memo: "" }
     ];
 
-    const gallery = document.querySelector("#gallery");
     const viewer = document.querySelector("#viewer");
     const viewerImage = document.querySelector("#viewer-image");
-    document.querySelector("#count").textContent = `${String(photos.length).padStart(2, "0")} 枚`;
+    const categories = [...new Set(photos.map(photo => photo.category).filter(Boolean))];
+    const displayedPhotos = photos.filter(photo => ["overview", "used", "none"].includes(photo.status));
+    const selectedTags = new Set();
+    let selectedCategory = "すべて";
+    let currentView = "map";
+    const searchInput = document.querySelector("#keyword-search");
 
-    for (const photo of photos) {
+    function splitTags(value) {
+      return String(value || "").split(/[、,，;；\n]+/).map(tag => tag.trim()).filter(Boolean);
+    }
+
+    function allTags() {
+      return [...new Set(displayedPhotos.flatMap(photo => splitTags(photo.tags)))].sort((a, b) => a.localeCompare(b, "ja"));
+    }
+
+    function normalize(value) {
+      return String(value ?? "").normalize("NFKC").toLowerCase().replace(/[ぁ-ゖ]/g, letter => String.fromCodePoint(letter.codePointAt(0) + 0x60));
+    }
+
+    function appendHighlighted(parent, value, keyword) {
+      const text = String(value ?? "");
+      const needle = normalize(keyword);
+      if (!needle) { parent.textContent = text; return; }
+      let normalized = "";
+      const sourceMap = [];
+      let offset = 0;
+      const segments = typeof Intl.Segmenter === "function"
+        ? [...new Intl.Segmenter("ja", { granularity: "grapheme" }).segment(text)].map(item => ({ character: item.segment, start: item.index }))
+        : [...text].map(character => { const start = text.indexOf(character, offset); return { character, start }; });
+      for (const segment of segments) {
+        const character = segment.character;
+        const start = segment.start;
+        offset = start + character.length;
+        const part = normalize(character);
+        for (let i = 0; i < part.length; i++) sourceMap.push({ start, end: offset });
+        normalized += part;
+      }
+      const ranges = [];
+      let position = normalized.indexOf(needle);
+      while (position !== -1) {
+        const first = sourceMap[position];
+        const last = sourceMap[position + needle.length - 1];
+        if (first && last) ranges.push({ start: first.start, end: last.end });
+        position = normalized.indexOf(needle, position + needle.length);
+      }
+      let cursor = 0;
+      for (const range of ranges) {
+        if (range.start < cursor) continue;
+        parent.append(document.createTextNode(text.slice(cursor, range.start)));
+        const mark = document.createElement("mark");
+        mark.textContent = text.slice(range.start, range.end);
+        parent.append(mark);
+        cursor = range.end;
+      }
+      parent.append(document.createTextNode(text.slice(cursor)));
+    }
+
+    function makeCard(photo, keyword = "") {
       const card = document.createElement("article");
       card.className = "card";
       const button = document.createElement("button");
       button.className = "photo-button";
       button.type = "button";
-      button.setAttribute("aria-label", `${photo.name} を拡大表示`);
+      button.setAttribute("aria-label", `${photo.name || photo.file} を拡大表示`);
       const image = document.createElement("img");
-      image.src = photo.src;
-      image.alt = photo.name;
+      image.src = `images/${photo.file}`;
+      image.alt = photo.name || photo.file;
       image.loading = "lazy";
       button.append(image);
       button.addEventListener("click", () => {
-        viewerImage.src = photo.src;
-        viewerImage.alt = photo.name;
+        viewerImage.src = `images/${photo.file}`;
+        viewerImage.alt = photo.name || photo.file;
         viewer.showModal();
       });
       const caption = document.createElement("div");
       caption.className = "caption";
-      const name = document.createElement("h2");
-      name.className = "item-name";
-      name.textContent = photo.name;
-      const word = document.createElement("p");
-      word.className = "word";
-      word.textContent = "（ここに言葉）";
-      caption.append(name, word);
+      const file = document.createElement("h4");
+      file.className = "item-name";
+      file.textContent = photo.file;
+      const name = document.createElement("p");
+      name.className = "word";
+      appendHighlighted(name, photo.name, keyword);
+      caption.append(file, name);
       card.append(button, caption);
-      gallery.append(card);
+      const details = document.createElement("ul");
+      for (const [label, value] of [["いつ", photo.when], ["どこで", photo.where], ["分類", photo.category], ["タグ", photo.tags], ["メモ", photo.memo]]) {
+        if (!value) continue;
+        const item = document.createElement("li");
+        item.append(document.createTextNode(`${label}：`));
+        appendHighlighted(item, value, keyword);
+        details.append(item);
+      }
+      if (details.childElementCount) card.append(details);
+      return card;
     }
+
+    function matches(photo, keyword) {
+      if (selectedCategory !== "すべて" && photo.category !== selectedCategory) return false;
+      const photoTags = splitTags(photo.tags);
+      if (![...selectedTags].every(tag => photoTags.includes(tag))) return false;
+      const fields = [photo.name, photo.memo, photo.where, photo.tags, photo.category];
+      const term = normalize(keyword).trim();
+      return !term || fields.some(field => normalize(field).includes(term));
+    }
+
+    function renderFilterButtons() {
+      const categoryContainer = document.querySelector("#category-filters");
+      categoryContainer.replaceChildren();
+      for (const category of ["すべて", ...categories]) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "filter-button";
+        button.textContent = category;
+        button.setAttribute("aria-pressed", String(selectedCategory === category));
+        button.addEventListener("click", () => { selectedCategory = category; currentView = "results"; render(); window.scrollTo(0, 0); });
+        categoryContainer.append(button);
+      }
+      const tags = allTags();
+      const tagContainer = document.querySelector("#tag-filters");
+      tagContainer.replaceChildren();
+      if (!tags.length) {
+        const message = document.createElement("p");
+        message.className = "tag-empty";
+        message.textContent = "登録されたタグはありません";
+        tagContainer.append(message);
+      } else {
+        appendTagButtons(tagContainer, tags);
+      }
+      const emptyTags = document.querySelector("#empty-tags");
+      emptyTags.replaceChildren();
+      if (tags.length) appendTagButtons(emptyTags, tags);
+      else {
+        const message = document.createElement("p");
+        message.className = "tag-empty";
+        message.textContent = "登録されたタグはありません";
+        emptyTags.append(message);
+      }
+    }
+
+    function appendTagButtons(container, tags) {
+      for (const tag of tags) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "tag-button";
+        button.textContent = tag;
+        button.setAttribute("aria-pressed", String(selectedTags.has(tag)));
+        button.addEventListener("click", () => {
+          if (selectedTags.has(tag)) selectedTags.delete(tag); else selectedTags.add(tag);
+          currentView = "results";
+          render();
+        });
+        container.append(button);
+      }
+    }
+
+    function render() {
+      const keyword = searchInput.value;
+      const filtered = displayedPhotos.filter(photo => matches(photo, keyword));
+      renderFilterButtons();
+      document.querySelector("#result-count").textContent = `${filtered.length} / ${displayedPhotos.length}件`;
+      document.querySelector("#empty-state").hidden = filtered.length !== 0;
+      document.querySelector("#results-view").hidden = currentView !== "results";
+      document.querySelector("#map-view").hidden = currentView !== "map" || filtered.length === 0;
+      document.querySelector("#results-title").textContent = selectedCategory;
+      for (const [sectionId, listId, status] of [["overview-group", "overview-photos", "overview"], ["used-group", "used-photos", "used"], ["none-group", "no-photos", "none"]]) {
+        const items = filtered.filter(photo => photo.status === status);
+        const section = document.querySelector(`#${sectionId}`);
+        section.hidden = items.length === 0;
+        document.querySelector(`#${listId}`).replaceChildren(...items.map(photo => makeCard(photo, keyword)));
+      }
+
+      for (const button of document.querySelectorAll(".map-zone")) {
+        const category = button.dataset.category;
+        const count = filtered.filter(photo => photo.category === category).length;
+        button.classList.toggle("is-filtered-out", count === 0);
+        button.querySelector(".zone-count").textContent = `${count}件`;
+        button.setAttribute("aria-pressed", String(selectedCategory === category));
+      }
+      setView(currentView);
+    }
+
+    for (const button of document.querySelectorAll(".map-zone")) button.addEventListener("click", () => {
+      selectedCategory = button.dataset.category;
+      currentView = "results";
+      render();
+      window.scrollTo(0, 0);
+    });
+    searchInput.addEventListener("input", () => { currentView = "results"; render(); });
+    document.querySelector("#back-to-map").addEventListener("click", () => { currentView = "map"; render(); window.scrollTo(0, 0); });
+    render();
 
     document.querySelector("#close").addEventListener("click", () => viewer.close());
     viewer.addEventListener("click", event => {
@@ -188,3 +409,20 @@
   </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
